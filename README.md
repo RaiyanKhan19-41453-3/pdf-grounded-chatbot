@@ -47,7 +47,10 @@ docker compose down
 ```
 
 The index is built during the image build and stored in `index/`. To rebuild it
-from the PDF: `docker compose --profile tools run --rm ingest`.
+from the PDF: `docker compose --profile tools run --rm ingest`. The API mounts
+`index/` read-only; if your host UID/GID differs from `1000:1000`, export
+`HOST_UID=$(id -u) HOST_GID=$(id -g)` when running `ingest`. The `tests` service
+uses the image's own writable index, so it works under any host UID.
 
 ## Configuration
 

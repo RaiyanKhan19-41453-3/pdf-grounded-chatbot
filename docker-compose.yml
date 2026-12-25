@@ -18,7 +18,7 @@ services:
       CACHE_SIZE: ${CACHE_SIZE:-128}
       CACHE_TTL_SECONDS: ${CACHE_TTL_SECONDS:-300}
     volumes:
-      - ./index:/app/index
+      - ./index:/app/index:ro
     healthcheck:
       test: ["CMD", "python", "-c", "import httpx; httpx.get('http://localhost:8000/health', timeout=3).raise_for_status()"]
       interval: 10s
@@ -28,6 +28,7 @@ services:
   ingest:
     image: pdf-grounded-chatbot:latest
     profiles: ["tools"]
+    user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
     volumes:
       - ./index:/app/index
     command: ["python", "-m", "app.ingest"]
@@ -35,8 +36,7 @@ services:
   tests:
     image: pdf-grounded-chatbot:latest
     profiles: ["tools"]
-    volumes:
-      - ./index:/app/index
+    # Uses the image's own (writable) index so host UID/GID never blocks results.
     command: ["sh", "-c", "python -m tests.run_tests && python -m tests.test_extraction && python -m tests.test_retrieval && python -m pytest -q tests/unit"]
 
   # Optional fully-local LLM: docker compose --profile llm up --build
