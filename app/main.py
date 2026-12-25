@@ -15,8 +15,8 @@ from .schemas import AnswerResponse, Question
 from .vectorstore import Store
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
-log = logging.getLogger("niduslab")
-app = FastAPI(title="NidusLab PDF Chatbot", version="1.0.0")
+log = logging.getLogger("pdf_chatbot")
+app = FastAPI(title="PDF Grounded Chatbot", version="1.0.0")
 
 
 class ObservabilityMiddleware(BaseHTTPMiddleware):

@@ -1,4 +1,4 @@
-# Exact versions used to build and test the submitted image.
+# Exact versions used to build and test the image.
 annotated-doc==0.0.7
 annotated-types==0.8.0
 anyio==4.16.0

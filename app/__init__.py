@@ -1,1 +1,1 @@
-"""PDF-grounded chatbot for the NidusLab Machine Learning Essentials book."""
+"""PDF-grounded question answering for a single reference book."""

@@ -1,4 +1,4 @@
-# NidusLab PDF Chatbot
+# PDF Grounded Chatbot
 
 A retrieval-grounded question-answering API for **`Machine_Learning_Essentials.pdf`**.
 The bot may only use that book. Everything runs in Docker — nothing is installed
@@ -118,7 +118,7 @@ One command runs three suites:
   mapping and the calculator.
 
 `.github/workflows/ci.yml` runs the same build and suites on every push/PR.
-See `TEST_REPORT.md` and `DEMO_SCRIPT.md` for the video outline.
+See `TEST_REPORT.md` for detailed results.
 
 ## Files
 
@@ -131,8 +131,6 @@ See `TEST_REPORT.md` and `DEMO_SCRIPT.md` for the video outline.
 - `index/*.json` — committed extraction artifacts (human-readable)
 - `requirements.lock.txt` — exact versions used to build the image
 - `app/schemas.py`, `app/metrics.py` — API contract and observability
-- `DEMO_SCRIPT.md` — 3–5 minute demo video outline
-- `SUBMISSION.md` — deadline, email/subject and the public-vs-private repo note
 
 ## Known limitations
 

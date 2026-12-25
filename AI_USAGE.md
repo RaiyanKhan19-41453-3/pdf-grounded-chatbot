@@ -3,8 +3,7 @@
 ## Tools used
 
 - An AI coding assistant (OpenCode, Claude model) wrote the implementation,
-  the Docker setup and the documentation, working from the task PDF and the
-  two files supplied with it.
+  the Docker setup and the documentation.
 - No other generative AI was used. No paid API key was used during development
   or testing: the reported test run uses `LLM_PROVIDER=none`.
 
@@ -22,8 +21,7 @@
 ## What I checked and changed myself
 
 - I specified the environment constraint (Docker only, no host installs) and
-  the offline/no-key default so the tool can be run by the reviewers without
-  credentials.
+  the offline/no-key default so the tool can run without credentials.
 - I inspected the extraction output for all 15 tables and 18 figures against
   the PDF, and corrected the parser where it mistook running headers for
   sections, missed `Table A.1.1`, or lost the text drawn inside figures.
@@ -41,7 +39,7 @@ one LLM prompt and let the model find answers. I rejected it. A 48-page book
 does not fit reliably in a small context, flattening destroys the tables and
 figures, and there would be no way to show a page/table/figure citation or to
 keep the model from using its own knowledge. Retrieval with atomic table and
-figure chunks is more work but it is the part the assessment actually tests.
+figure chunks is more work but it is the core of the project.
 
 ## One mistake the AI made and how I found it
 

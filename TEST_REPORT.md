@@ -31,7 +31,7 @@ A question counts as correct only if the answer contains the expected facts
 **and** the `sources` list contains the expected page (and label where stated).
 Full question-by-question output is in `index/test_results.json`.
 
-The four questions from the task brief were included:
+Representative questions from the evaluation set:
 
 - "Which algorithms are slow to scale to big data?" → k-nearest neighbours and
   kernel SVM, `Table A.1.1`, p. 47.

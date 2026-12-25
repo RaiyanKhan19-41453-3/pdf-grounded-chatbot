@@ -53,7 +53,7 @@
 
 ## Why these edges exist
 
-- **Layout text before anything else.** The assessment's failing examples are
+- **Layout text before anything else.** The hard cases are
   about tables, figures and numbers. A plain text dump destroys the first two;
   `-layout` preserves them. `extraction.py` is the only place that touches the
   PDF, so a parsing bug can be fixed without touching retrieval.

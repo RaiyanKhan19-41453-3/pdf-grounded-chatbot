@@ -1,7 +1,7 @@
 services:
   api:
     build: .
-    image: niduslab-pdf-chatbot:latest
+    image: pdf-grounded-chatbot:latest
     ports:
       - "8000:8000"
     environment:
@@ -23,14 +23,14 @@ services:
       retries: 5
 
   ingest:
-    image: niduslab-pdf-chatbot:latest
+    image: pdf-grounded-chatbot:latest
     profiles: ["tools"]
     volumes:
       - ./index:/app/index
     command: ["python", "-m", "app.ingest"]
 
   tests:
-    image: niduslab-pdf-chatbot:latest
+    image: pdf-grounded-chatbot:latest
     profiles: ["tools"]
     volumes:
       - ./index:/app/index
