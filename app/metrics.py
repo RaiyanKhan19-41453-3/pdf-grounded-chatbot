@@ -20,11 +20,14 @@ def record(status_code: int, elapsed_ms: float) -> None:
         _total_latency_ms += elapsed_ms
 
 
-def snapshot() -> dict:
+def snapshot(cache_stats: dict | None = None) -> dict:
     with _lock:
-        return {
+        out = {
             "requests": _requests,
             "errors_5xx": _errors,
             "avg_latency_ms": round(_total_latency_ms / _requests, 2) if _requests else 0.0,
             "uptime_seconds": round(time.time() - _started, 1),
         }
+    if cache_stats is not None:
+        out["cache"] = cache_stats
+    return out

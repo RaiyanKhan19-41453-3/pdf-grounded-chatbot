@@ -14,6 +14,9 @@ services:
       LLM_MODEL: ${LLM_MODEL:-qwen2.5:3b}
       EMBEDDINGS: ${EMBEDDINGS:-hash}
       RETRIEVAL_TOP_K: ${RETRIEVAL_TOP_K:-6}
+      RETRIEVAL_FUSION: ${RETRIEVAL_FUSION:-weighted}
+      CACHE_SIZE: ${CACHE_SIZE:-128}
+      CACHE_TTL_SECONDS: ${CACHE_TTL_SECONDS:-300}
     volumes:
       - ./index:/app/index
     healthcheck:

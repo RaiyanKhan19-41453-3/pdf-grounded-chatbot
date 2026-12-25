@@ -17,8 +17,6 @@ def main() -> None:
 
     index = config.INDEX_DIR
     index.mkdir(parents=True, exist_ok=True)
-    with open(index / "chunks.json", "w", encoding="utf-8") as f:
-        json.dump([c.as_dict() for c in chunks], f, indent=2, ensure_ascii=False)
     with open(index / "figure_descriptions.json", "w", encoding="utf-8") as f:
         json.dump([
             {"label": b.label, "caption": b.caption, "page": b.page,

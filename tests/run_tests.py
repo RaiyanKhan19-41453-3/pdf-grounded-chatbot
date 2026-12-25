@@ -10,9 +10,8 @@ from fastapi.testclient import TestClient
 
 from app import config
 from app import answers as answers_module
-from app import main as main_module
 from app import vectorstore as vectorstore_module
-from app.main import app
+from app.main import app, create_app
 
 QUESTIONS = Path(__file__).with_name("test_questions.json")
 
@@ -54,20 +53,20 @@ def extra_checks(client: TestClient, violations: list[str]) -> dict:
         results["llm_error_falls_back"] = client.post(
             "/ask", json={"question": "What is k-fold cross-validation?"}).status_code == 200
 
-    saved = main_module.store
-    main_module.store = None
+    saved = app.state.service.store
+    app.state.service.store = None
     results["missing_index_returns_503"] = client.post(
         "/ask", json={"question": "What is machine learning?"}).status_code == 503
-    main_module.store = saved
+    app.state.service.store = saved
 
     with patch.object(vectorstore_module.Store, "load", side_effect=Exception("no index")), \
          patch.object(vectorstore_module.Store, "build", side_effect=Exception("no PDF")):
-        main_module.startup()
-        results["unreadable_pdf_degrades"] = (
-            main_module.store is None
-            and client.get("/health").json()["status"] == "degraded"
-        )
-    main_module.startup()  # restore the working index
+        degraded = create_app()
+        with TestClient(degraded) as broken:
+            results["unreadable_pdf_degrades"] = (
+                not degraded.state.service.ready
+                and broken.get("/health").json()["status"] == "degraded"
+            )
 
     print("\nSCHEMA / ERROR CHECKS")
     for name, ok in results.items():

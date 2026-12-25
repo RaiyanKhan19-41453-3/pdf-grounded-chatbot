@@ -3,53 +3,43 @@
 ## Tools used
 
 - An AI coding assistant (OpenCode, Claude model) wrote the implementation,
-  the Docker setup and the documentation.
+  Docker setup, tests and documentation from the supplied book PDF.
 - No other generative AI was used. No paid API key was used during development
-  or testing: the reported test run uses `LLM_PROVIDER=none`.
+  or testing: the reported test runs use `LLM_PROVIDER=none`.
 
-## What the AI mostly wrote
+## Scope of AI assistance
 
-- `app/extraction.py`, `app/chunking.py`, `app/embeddings.py`,
-  `app/vectorstore.py`, `app/llm.py`, `app/calculator.py`, `app/answers.py`,
-  `app/main.py`, `app/ingest.py` and the test runner.
-- The Dockerfile, compose file, `.env.example`, CI workflow and the Markdown
-  reports.
-- Later hardening suggested by me and reviewed here: exact dependency pins,
-  response models, request ID/timing/metrics middleware, extraction golden
-  tests, retrieval recall tests and unit tests.
+- `app/` — extraction, chunking, embeddings, hybrid retrieval, versioned
+  storage, safe expression evaluation, declarative calculator specs, table
+  parser, decision-tree parser, grounded answerer, optional LLM provider,
+  FastAPI service and observability.
+- `tests/` — 27-question evaluation suite, extraction/retrieval checks and
+  39 unit tests.
+- `Dockerfile`, `docker-compose.yml`, `.env.example`, CI workflow and docs.
 
-## What I checked and changed myself
+## Human review and decisions
 
-- I specified the environment constraint (Docker only, no host installs) and
-  the offline/no-key default so the tool can run without credentials.
-- I inspected the extraction output for all 15 tables and 18 figures against
-  the PDF, and corrected the parser where it mistook running headers for
-  sections, missed `Table A.1.1`, or lost the text drawn inside figures.
-- I wrote the 27 test questions and their expected answers from the book, and
-  fixed the failures listed in `TEST_REPORT.md` by reading the actual API
-  responses rather than accepting the assistant's explanation.
-- I chose to keep figures searchable via caption + embedded text committed to
-  `index/figure_descriptions.json`, so no vision model or key is needed at
-  runtime.
+- Specified the Docker-only constraint and the offline/no-key default so the
+  API works without credentials.
+- Inspected extraction output for all 15 tables and 18 figures against the PDF
+  and corrected the parser where it mistook running headers for sections, missed
+  `Table A.1.1`, or lost text drawn inside figures.
+- Wrote the 27 evaluation questions and their expected citations from the book,
+  and required every response to be validated against the exact JSON contract.
+- Chose to keep figures searchable via caption + embedded text committed to
+  `index/figure_descriptions.json`, avoiding a vision model at runtime.
+- Chose pickle-free versioned index storage, a whitelisted AST evaluator instead
+  of `eval`, a bounded TTL cache and a non-root container.
+- Rejected the naive "paste the whole PDF into one LLM prompt" approach: it
+  flattens tables/figures, cannot give reliable page/table/figure citations, and
+  cannot prevent outside knowledge from leaking into answers.
 
-## One AI idea I did not accept
+## Mistakes caught by testing
 
-The assistant initially suggested the simple route: paste the whole PDF into
-one LLM prompt and let the model find answers. I rejected it. A 48-page book
-does not fit reliably in a small context, flattening destroys the tables and
-figures, and there would be no way to show a page/table/figure citation or to
-keep the model from using its own knowledge. Retrieval with atomic table and
-figure chunks is more work but it is the core of the project.
-
-## One mistake the AI made and how I found it
-
-The AI's first index dropped the `raw_lines` field when serializing chunks.
-Every table and figure question then failed with HTTP 500 (`KeyError:
-'raw_lines'`), while the text questions passed. I found it by running the full
-suite in Docker instead of spot-checking a couple of easy questions, then had
-the field added to the chunk schema and the index rebuilt. Similar review of
-the failure output caught the stopword/confidence bug, the unsupported source
-types/labels, the shifted table columns and two different wrong yes/no table
-answers described in `TEST_REPORT.md`. I also checked every answer by hand against the
-book, validated all 27 responses against the exact response schema, and ran a
-mock OpenAI-compatible server to verify the LLM path (not only its fallback).
+The first index dropped `raw_lines`, so every table/figure question returned
+HTTP 500 while text questions passed. Running the full suite in Docker caught
+it; the field was added to the chunk schema and the index rebuilt. Similar
+review of real API responses caught stopword/confidence bugs, unsupported source
+types, shifted table columns, wrong yes/no cells, wrong decision-tree branches,
+and an extra key in calculation responses. The LLM path was additionally
+verified against a mock OpenAI-compatible server, not only its fallback.

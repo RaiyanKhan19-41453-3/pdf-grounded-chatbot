@@ -14,14 +14,18 @@ jobs:
         run: docker compose build api
       - name: Run QA, extraction, retrieval and unit tests
         run: docker compose --profile tools run --rm tests
-      - name: Smoke test the service
+      - name: Smoke test the service and contract
         run: |
           docker compose up -d api
           for i in $(seq 1 20); do
             curl -fsS localhost:8000/health && break
             sleep 1
           done
-          curl -fsS -X POST localhost:8000/ask \
+          curl -fsS localhost:8000/health/ready
+          curl -fsS localhost:8000/metrics
+          curl -fsS -D /tmp/headers.txt -X POST localhost:8000/ask \
             -H 'Content-Type: application/json' \
             -d '{"question":"Which algorithms are slow to scale to big data?"}'
+          grep -qi 'x-request-id' /tmp/headers.txt
+          grep -qi 'x-response-time-ms' /tmp/headers.txt
           docker compose down
